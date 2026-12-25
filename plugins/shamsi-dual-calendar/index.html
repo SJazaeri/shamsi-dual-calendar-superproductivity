@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shamsi Dual Calendar</title>
   <style>
 /* __STYLES_CSS__ */
@@ -261,6 +261,35 @@
       } catch (_) {
         // Ignore storage errors
       }
+      persistSyncedPatch({ primaryCalendar: state.primaryCalendar });
+    }
+
+    async function persistSyncedPatch(patch) {
+      try {
+        if (
+          typeof PluginAPI !== 'undefined' &&
+          typeof PluginAPI.persistDataSynced === 'function'
+        ) {
+          let existing = {};
+          if (typeof PluginAPI.loadSyncedData === 'function') {
+            try {
+              const raw = await PluginAPI.loadSyncedData();
+              if (raw) {
+                const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                  existing = parsed;
+                }
+              }
+            } catch (_) {
+              existing = {};
+            }
+          }
+          const merged = Object.assign({}, existing, patch);
+          await PluginAPI.persistDataSynced(JSON.stringify(merged));
+        }
+      } catch (_) {
+        // Fail silently if synced persistence is unavailable
+      }
     }
 
     async function loadTimeBlocksData() {
@@ -271,6 +300,9 @@
           if (raw) {
             const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
             if (parsed && typeof parsed === 'object') {
+              if (parsed.primaryCalendar === 'shamsi' || parsed.primaryCalendar === 'gregorian') {
+                state.primaryCalendar = parsed.primaryCalendar;
+              }
               if (typeof parsed.timeBlocksEnabled === 'boolean' || Array.isArray(parsed.timeBlocks)) {
                 loaded = parsed;
               }
@@ -314,32 +346,7 @@
       } catch (_) {
         // Ignore storage errors
       }
-
-      try {
-        if (
-          typeof PluginAPI !== 'undefined' &&
-          typeof PluginAPI.persistDataSynced === 'function'
-        ) {
-          let existing = {};
-          if (typeof PluginAPI.loadSyncedData === 'function') {
-            try {
-              const raw = await PluginAPI.loadSyncedData();
-              if (raw) {
-                const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                  existing = parsed;
-                }
-              }
-            } catch (_) {
-              existing = {};
-            }
-          }
-          const merged = Object.assign({}, existing, payload);
-          await PluginAPI.persistDataSynced(JSON.stringify(merged));
-        }
-      } catch (_) {
-        // Fail silently if synced persistence is unavailable
-      }
+      await persistSyncedPatch(payload);
     }
 
     function hexToRgba(color, alpha) {
@@ -744,7 +751,9 @@
       const showTimeBlocks = Boolean(isWeekView && state.timeBlocksEnabled);
       const colTemplate = `52px repeat(${days.length}, minmax(0, 1fr))`;
       const wrap = document.createElement('div');
-      wrap.className = showTimeBlocks ? 'timeline-wrap has-timeblocks' : 'timeline-wrap';
+      wrap.className = ['timeline-wrap', isWeekView ? 'is-week' : '', showTimeBlocks ? 'has-timeblocks' : '']
+        .filter(Boolean)
+        .join(' ');
 
       const scroll = document.createElement('div');
       scroll.className = 'timeline-scroll';

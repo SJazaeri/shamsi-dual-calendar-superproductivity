@@ -1,11 +1,12 @@
 # Shamsi Dual Calendar for Super Productivity
 
-A zero-dependency **Gregorian + Shamsi (Jalali)** dual-calendar plugin for [Super Productivity](https://super-productivity.com/) (`manifestVersion: 1`, `minSupVersion: "14.0.0"`).
+A zero-dependency **Gregorian + Shamsi (Jalali)** dual-calendar plugin for [Super Productivity](https://super-productivity.com/) on **Desktop and Android** (`manifestVersion: 1`, `minSupVersion: "14.0.0"`).
 
 ![Shamsi Dual Calendar Screenshot](docs/screenshot.png)
 
 ## Features
 
+- **Desktop & Android Ready**: Responsive mobile layout with touch-friendly tap targets, sticky timeline headers/gutter, horizontal scrolling on Week view, and synced primary-calendar preferences across devices.
 - **Native Conversion (`Intl.DateTimeFormat`)**: Converts Gregorian ↔ Shamsi using `fa-IR-u-ca-persian` with no external date libraries.
 - **Timezone & Leap Year Aware**: Respects Super Productivity's logical day (`getDayContext()`), device-local timezone (including `Asia/Tehran` `+03:30`), and detects Shamsi leap years (`سال کبیسه`).
 - **Month, Week & Day Views**:

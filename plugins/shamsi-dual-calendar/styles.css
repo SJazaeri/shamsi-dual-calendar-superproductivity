@@ -62,9 +62,18 @@ body {
 .schedule-shell {
   display: flex;
   flex-direction: column;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--sdc-bg);
+}
+
+button,
+.month-cell,
+.hour-slot {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Top Toolbar (44px, flat native chrome) */
@@ -378,6 +387,9 @@ body {
 }
 
 .timeline-header-row {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: grid;
   border-bottom: 1px solid var(--sdc-border);
   background: var(--sdc-bg);
@@ -937,4 +949,171 @@ body {
 
 .btn-danger[hidden] {
   display: none;
+}
+
+/* =========================================================================
+   ANDROID / MOBILE RESPONSIVE & TOUCH ERGONOMICS
+   ========================================================================= */
+@media (max-width: 760px) {
+  .toolbar {
+    height: auto;
+    min-height: 44px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .toolbar-right {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .title-greg,
+  .title-shamsi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toolbar-left {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .toolbar-left::-webkit-scrollbar {
+    display: none;
+  }
+
+  .timeline-wrap.is-week .timeline-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .timeline-wrap.is-week .timeline-header-row,
+  .timeline-wrap.is-week .allday-row,
+  .timeline-wrap.is-week .timeline-body {
+    min-width: 680px;
+  }
+
+  .timeline-wrap.is-week .timeline-gutter-spacer,
+  .timeline-wrap.is-week .allday-gutter,
+  .timeline-wrap.is-week .time-gutter {
+    position: sticky;
+    left: 0;
+    background: var(--sdc-bg);
+    z-index: 5;
+  }
+
+  .timeline-wrap.is-week .timeline-gutter-spacer {
+    z-index: 7;
+  }
+}
+
+@media (max-width: 600px) {
+  .month-weekday {
+    padding: 4px 2px;
+    font-size: 10.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .month-cell {
+    padding: 3px 2px;
+    gap: 2px;
+  }
+
+  .greg-day-num {
+    min-width: 22px;
+    height: 22px;
+    font-size: 11px;
+    padding: 0 3px;
+  }
+
+  .shamsi-day-num {
+    font-size: 9.5px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-bar {
+    padding: 1px 3px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .popover {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal {
+    max-height: calc(100dvh - 20px);
+    overflow-y: auto;
+  }
+
+  .text-input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .month-cell-top {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .mode-toggle-btn {
+    height: 34px;
+    min-height: 34px;
+    padding: 0 11px;
+  }
+
+  .day-pill {
+    height: 36px;
+    min-height: 36px;
+    font-size: 11px;
+  }
+
+  .color-swatch {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    max-width: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .tb-modal-actions .btn {
+    min-height: 38px;
+    height: 38px;
+  }
 }
